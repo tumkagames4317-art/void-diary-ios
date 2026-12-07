@@ -40,12 +40,12 @@ struct SettingsView: View {
             if !sub.isEmpty {
                 Text(sub).font(.system(size: 13.5)).foregroundColor(Theme.dim)
             }
-            Text(model.session?.region.title ?? "")
+            Text(model.session?.serviceTitle ?? "")
                 .font(.system(size: 12.5))
                 .foregroundColor(Theme.dim)
-            Button("Выйти", role: .destructive) { confirmLogout = true }
+            Button("Выйти из «\(model.session?.serviceTitle ?? "дневника")»", role: .destructive) { confirmLogout = true }
                 .padding(.top, 6)
-                .confirmationDialog("Выйти из «Моей школы»? Локальные данные и правки на телефоне сотрутся.",
+                .confirmationDialog("Выйти? Локальные данные и правки на телефоне сотрутся.",
                                     isPresented: $confirmLogout, titleVisibility: .visible) {
                     Button("Выйти", role: .destructive) { model.logout() }
                 }

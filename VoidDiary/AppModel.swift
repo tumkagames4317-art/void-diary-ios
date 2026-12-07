@@ -107,6 +107,25 @@ final class AppModel: ObservableObject {
         guard let s = session, !syncing else { return }
         syncing = true
         status = "обновляю…"
+        var problems: [String] = []
+        if s.isNet {
+            do {
+                let api = NetApi(session: s)
+                let r = try await api.fetchAll()
+                if r.session.netStudent != s.netStudent || r.session.netYear != s.netYear { setSession(r.session) }
+                lessons = mergeRemote(local: lessons, remote: r.lessons, deleted: deleted)
+                homework = mergeRemote(local: homework, remote: r.homework, deleted: deleted)
+                marks = mergeRemote(local: marks, remote: r.marks, deleted: deleted)
+            } catch {
+                problems.append(error.localizedDescription)
+                if let e = error as? ApiError, case .expired = e { problems.append("Выйди и войди заново на странице «Сетевого города».") }
+            }
+            lastSync = problems.isEmpty ? Date() : lastSync
+            status = problems.joined(separator: "\n")
+            syncing = false
+            persist()
+            return
+        }
         let api = MshApi(session: s)
         api.onSessionUpdate = { [weak self] ns in
             Task { @MainActor in self?.setSession(ns) }
@@ -114,7 +133,6 @@ final class AppModel: ObservableObject {
         let today = Date()
         let from = D.add(D.monday(today), days: -14)
         let to = D.add(D.monday(today), days: 34)
-        var problems: [String] = []
         do {
             let r = try await api.schedule(from: from, to: to)
             lessons = mergeRemote(local: lessons, remote: r, deleted: deleted)

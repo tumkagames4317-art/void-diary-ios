@@ -52,6 +52,16 @@ struct Session: Codable {
     var name: String
     var className: String
     var school: String
+    // «Сетевой город»: kind == "net"
+    var kind: String?
+    var netBase: String?
+    var netAt: String?
+    var netCookies: String?
+    var netStudent: String?
+    var netYear: String?
+
+    var isNet: Bool { kind == "net" }
+    var serviceTitle: String { isNet ? "Сетевой город" : "Моя школа" }
 }
 
 protocol Syncable {
