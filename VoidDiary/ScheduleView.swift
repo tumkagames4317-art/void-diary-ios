@@ -11,7 +11,7 @@ struct ScheduleView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Nav {
             ZStack {
                 VoidBackground()
                 ScrollView {
@@ -50,6 +50,10 @@ struct ScheduleView: View {
             .navigationTitle(D.dayLong.string(from: day).capitalized)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button { Task { await model.refresh() } } label: { Image(systemName: "arrow.clockwise") }
+                        .disabled(model.syncing)
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         editing = Lesson(id: "C|" + UUID().uuidString, date: D.str(day), start: "08:30", end: "09:15",
@@ -142,7 +146,7 @@ struct LessonEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Nav {
             Form {
                 Section("Предмет") {
                     TextField("Название", text: $lesson.subject)
@@ -164,7 +168,7 @@ struct LessonEditor: View {
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
+            .hideFormBackground()
             .background(VoidBackground())
             .navigationTitle(isNew ? "Новый урок" : "Урок")
             .navigationBarTitleDisplayMode(.inline)

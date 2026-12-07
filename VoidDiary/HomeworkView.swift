@@ -22,7 +22,7 @@ struct HomeworkView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Nav {
             ZStack {
                 VoidBackground()
                 ScrollView {
@@ -119,7 +119,7 @@ struct HomeworkEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Nav {
             Form {
                 Section("Предмет") {
                     TextField("Название", text: $hw.subject)
@@ -148,7 +148,7 @@ struct HomeworkEditor: View {
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
+            .hideFormBackground()
             .background(VoidBackground())
             .navigationTitle(isNew ? "Новое задание" : "Задание")
             .navigationBarTitleDisplayMode(.inline)

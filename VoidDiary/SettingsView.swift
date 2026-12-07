@@ -8,7 +8,7 @@ struct SettingsView: View {
     @State private var confirmReset = false
 
     var body: some View {
-        NavigationStack {
+        Nav {
             ZStack {
                 VoidBackground()
                 ScrollView {

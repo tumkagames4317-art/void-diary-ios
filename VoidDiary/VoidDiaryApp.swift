@@ -7,6 +7,11 @@ struct VoidDiaryApp: App {
     @AppStorage("mode") private var mode = 0
     @Environment(\.scenePhase) private var phase
 
+    init() {
+        UITableView.appearance().backgroundColor = .clear
+        UITextView.appearance().backgroundColor = .clear
+    }
+
     private var scheme: ColorScheme? {
         switch mode {
         case 1: return .dark

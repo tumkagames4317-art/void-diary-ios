@@ -20,7 +20,7 @@ struct GradesView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Nav {
             ZStack {
                 VoidBackground()
                 ScrollView {
@@ -35,7 +35,7 @@ struct GradesView: View {
                                 .card()
                         }
                         ForEach(summaries) { s in
-                            NavigationLink(value: s.name) { subjectRow(s) }
+                            NavigationLink(destination: SubjectMarksView(subject: s.name)) { subjectRow(s) }
                                 .buttonStyle(.plain)
                         }
                     }
@@ -45,9 +45,6 @@ struct GradesView: View {
             }
             .navigationTitle("Оценки")
             .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(for: String.self) { name in
-                SubjectMarksView(subject: name)
-            }
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button { adding = true } label: { Image(systemName: "plus") }
@@ -169,7 +166,7 @@ struct MarkEditor: View {
     }
 
     var body: some View {
-        NavigationStack {
+        Nav {
             Form {
                 Section("Предмет") {
                     TextField("Название", text: $mark.subject)
@@ -214,7 +211,7 @@ struct MarkEditor: View {
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
+            .hideFormBackground()
             .background(VoidBackground())
             .navigationTitle(isNew ? "Новая оценка" : "Оценка")
             .navigationBarTitleDisplayMode(.inline)

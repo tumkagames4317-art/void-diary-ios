@@ -90,7 +90,7 @@ struct SectionLabel: View {
     var body: some View {
         Text(text.uppercased())
             .font(.system(size: 11, weight: .semibold, design: .rounded))
-            .tracking(1.6)
+            .kerning(1.6)
             .foregroundColor(Theme.dim)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -114,5 +114,25 @@ struct MarkChip: View {
         .frame(minWidth: 34, minHeight: 34)
         .background(Circle().fill(Color.clear))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(c.opacity(0.8), lineWidth: 1.4))
+    }
+}
+
+struct Nav<Content: View>: View {
+    let content: Content
+    init(@ViewBuilder _ c: () -> Content) { content = c() }
+    var body: some View {
+        NavigationView { content }
+            .navigationViewStyle(.stack)
+    }
+}
+
+extension View {
+    @ViewBuilder
+    func hideFormBackground() -> some View {
+        if #available(iOS 16.0, *) {
+            self.scrollContentBackground(.hidden)
+        } else {
+            self
+        }
     }
 }

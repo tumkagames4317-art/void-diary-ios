@@ -14,7 +14,7 @@ struct LoginView: View {
     @State private var message = "Войди через Госуслуги — окно закроется само"
 
     var body: some View {
-        NavigationStack {
+        Nav {
             ZStack(alignment: .bottom) {
                 WebLogin(region: region, onDone: onDone, onMessage: { message = $0 })
                     .ignoresSafeArea(edges: .bottom)
@@ -49,7 +49,6 @@ struct WebLogin: UIViewRepresentable {
         let cfg = WKWebViewConfiguration()
         cfg.websiteDataStore = WKWebsiteDataStore.default()
         let w = WKWebView(frame: .zero, configuration: cfg)
-        w.customUserAgent = MshApi.userAgent
         w.navigationDelegate = context.coordinator
         context.coordinator.web = w
         context.coordinator.startPolling()
