@@ -50,19 +50,54 @@ struct RootView: View {
 
 struct MainTabs: View {
     @EnvironmentObject var model: AppModel
+    @State private var tab = 0
+    @State private var settings = false
+
+    private let items: [(String, String)] = [
+        ("Стена", "square.grid.2x2.fill"),
+        ("ДЗ", "checklist"),
+        ("Уроки", "calendar"),
+        ("Оценки", "chart.bar.fill"),
+    ]
 
     var body: some View {
-        TabView {
-            ScheduleView()
-                .tabItem { Label("Уроки", systemImage: "calendar") }
-            HomeworkView()
-                .tabItem { Label("Домашка", systemImage: "checklist") }
-            GradesView()
-                .tabItem { Label("Оценки", systemImage: "chart.bar") }
-            SettingsView()
-                .tabItem { Label("Ещё", systemImage: "ellipsis") }
+        Group {
+            switch tab {
+            case 1: HomeworkView()
+            case 2: ScheduleView()
+            case 3: GradesView()
+            default: WallView(openSettings: { settings = true }, openTab: { tab = $0 })
+            }
+        }
+        .safeAreaInset(edge: .bottom) { island }
+        .sheet(isPresented: $settings) {
+            SettingsView().environmentObject(model)
         }
         .onAppear { model.refreshIfStale() }
+    }
+
+    var island: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<items.count, id: \.self) { i in
+                Button { tab = i } label: {
+                    VStack(spacing: 2) {
+                        Image(systemName: items[i].1).font(.system(size: 17, weight: .semibold))
+                        Text(items[i].0).font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    }
+                    .foregroundColor(tab == i ? Color.accentColor : Theme.dim)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule().fill(tab == i ? Color.accentColor.opacity(0.16) : Color.clear)
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(6)
+        .glass(shape: Capsule())
+        .padding(.horizontal, 28)
+        .padding(.bottom, 6)
     }
 }
 

@@ -6,6 +6,7 @@ struct SettingsView: View {
     @AppStorage("mode") private var mode = 0
     @State private var confirmLogout = false
     @State private var confirmReset = false
+    @Environment(\.presentationMode) private var presentation
 
     var body: some View {
         Nav {
@@ -25,8 +26,13 @@ struct SettingsView: View {
                     .padding(16)
                 }
             }
-            .navigationTitle("Ещё")
+            .navigationTitle("Настройки")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Готово") { presentation.wrappedValue.dismiss() }
+                }
+            }
         }
     }
 
