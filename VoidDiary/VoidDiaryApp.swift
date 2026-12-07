@@ -67,13 +67,12 @@ struct MainTabs: View {
 }
 
 enum WelcomeSheet: String, Identifiable {
-    case msh, netRegion, netLogin
+    case epgu, netRegion, netLogin
     var id: String { rawValue }
 }
 
 struct WelcomeView: View {
     @EnvironmentObject var model: AppModel
-    @AppStorage("mshRegion") private var mshRegion = Region.mosreg.rawValue
     @State private var sheet: WelcomeSheet?
     @State private var netBase = ""
     @State private var busy = false
@@ -92,7 +91,7 @@ struct WelcomeView: View {
                     .foregroundColor(Theme.dim)
                 SectionLabel("Откуда брать данные")
                 VStack(spacing: 10) {
-                    sourceCard("Моя школа", "Подмосковье и Москва, вход через Госуслуги или mos.ru") { sheet = .msh }
+                    sourceCard("Моя школа", "Все регионы, вход через Госуслуги") { sheet = .epgu }
                     sourceCard("Сетевой город", "Образование: свой регион и вход на настоящем сайте") { sheet = .netRegion }
                 }
                 if !error.isEmpty {
@@ -105,13 +104,11 @@ struct WelcomeView: View {
         }
         .sheet(item: $sheet) { s in
             switch s {
-            case .msh:
-                MshLoginSheet(initial: Region(rawValue: mshRegion) ?? .mosreg,
-                              onDone: { region, r in
-                                  mshRegion = region.rawValue
-                                  sheet = nil
-                                  finishMsh(region, r)
-                              }, onCancel: { sheet = nil })
+            case .epgu:
+                EpguLoginView(onDone: { b, url in
+                    sheet = nil
+                    finishEpgu(b, url)
+                }, onCancel: { sheet = nil })
             case .netRegion:
                 NetRegionView(onPick: { url in
                     netBase = url
@@ -144,12 +141,12 @@ struct WelcomeView: View {
         .disabled(busy)
     }
 
-    func finishMsh(_ region: Region, _ r: LoginResult) {
+    func finishEpgu(_ b: EpguBegin, _ url: URL) {
         busy = true
         error = ""
         Task {
             do {
-                let s = try await MshApi.bootstrap(region: region, token: r.token, refresh: r.refresh, profileHint: r.profileHint)
+                let s = try await EpguApi.login(b, callback: url)
                 model.setSession(s)
                 busy = false
                 await model.refresh()
@@ -163,7 +160,7 @@ struct WelcomeView: View {
     func finishNet(_ r: NetLogin) {
         busy = true
         error = ""
-        var s = Session(region: .mosreg, token: "", refresh: nil, profileId: 0, studentId: 0,
+        var s = Session(token: "", refresh: nil, profileId: 0, studentId: 0,
                         personGuid: "", name: "", className: "", school: NetSchool.name(for: r.base))
         s.kind = "net"
         s.netBase = r.base
@@ -183,31 +180,5 @@ struct WelcomeView: View {
                 self.error = error.localizedDescription
             }
         }
-    }
-}
-
-struct MshLoginSheet: View {
-    @State var region: Region
-    var onDone: (Region, LoginResult) -> Void
-    var onCancel: () -> Void
-
-    init(initial: Region, onDone: @escaping (Region, LoginResult) -> Void, onCancel: @escaping () -> Void) {
-        _region = State(initialValue: initial)
-        self.onDone = onDone
-        self.onCancel = onCancel
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Picker("", selection: $region) {
-                Text("Подмосковье").tag(Region.mosreg)
-                Text("Москва").tag(Region.moscow)
-            }
-            .pickerStyle(.segmented)
-            .padding(12)
-            LoginView(region: region, onDone: { r in onDone(region, r) }, onCancel: onCancel)
-                .id(region)
-        }
-        .background(VoidBackground())
     }
 }

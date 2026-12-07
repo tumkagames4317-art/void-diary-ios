@@ -92,7 +92,7 @@ final class NetApi {
         var req = URLRequest(url: u)
         req.timeoutInterval = 25
         req.setValue("application/json, text/plain, */*", forHTTPHeaderField: "Accept")
-        req.setValue(MshApi.userAgent, forHTTPHeaderField: "User-Agent")
+        req.setValue(Http.userAgent, forHTTPHeaderField: "User-Agent")
         req.setValue(base + "/", forHTTPHeaderField: "Referer")
         req.setValue("XMLHttpRequest", forHTTPHeaderField: "X-Requested-With")
         if let at = session.netAt, !at.isEmpty { req.setValue(at, forHTTPHeaderField: "at") }
@@ -103,7 +103,7 @@ final class NetApi {
             if h.statusCode == 401 || h.statusCode == 403 { throw ApiError.expired }
             throw ApiError.http(h.statusCode, String(data: data.prefix(300), encoding: .utf8) ?? "")
         }
-        return try MshApi.parse(data)
+        return try Http.parse(data)
     }
 
     /// Ученик и учебный год, если вход не успел их поймать.

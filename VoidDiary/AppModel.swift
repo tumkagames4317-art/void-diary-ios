@@ -126,10 +126,7 @@ final class AppModel: ObservableObject {
             persist()
             return
         }
-        let api = MshApi(session: s)
-        api.onSessionUpdate = { [weak self] ns in
-            Task { @MainActor in self?.setSession(ns) }
-        }
+        let api = EpguApi(ep: s.ep ?? [:])
         let today = Date()
         let from = D.add(D.monday(today), days: -14)
         let to = D.add(D.monday(today), days: 34)
@@ -150,6 +147,14 @@ final class AppModel: ObservableObject {
             marks = mergeRemote(local: marks, remote: r, deleted: deleted)
         } catch {
             problems.append("оценки: " + error.localizedDescription)
+        }
+        if api.ep != (s.ep ?? [:]) {
+            var ns = s
+            ns.ep = api.ep
+            setSession(ns)
+        }
+        if problems.contains(where: { $0.contains("сессия истекла") }) {
+            problems.append("Выйди и войди заново через Госуслуги.")
         }
         if problems.count < 3 { lastSync = Date() }
         status = problems.joined(separator: "\n")

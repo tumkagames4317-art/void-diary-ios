@@ -1,49 +1,6 @@
 import Foundation
 
-enum Region: String, Codable, CaseIterable, Identifiable {
-    case mosreg
-    case moscow
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .mosreg: return "Московская область"
-        case .moscow: return "Москва (МЭШ)"
-        }
-    }
-
-    var hint: String {
-        switch self {
-        case .mosreg: return "myschool.mosreg.ru, вход через Госуслуги"
-        case .moscow: return "school.mos.ru, вход через mos.ru или Госуслуги"
-        }
-    }
-
-    var api: String {
-        switch self {
-        case .mosreg: return "https://authedu.mosreg.ru"
-        case .moscow: return "https://school.mos.ru"
-        }
-    }
-
-    var loginURL: String {
-        switch self {
-        case .mosreg: return "https://authedu.mosreg.ru/v3/auth/esia/login?redirect_url=dnevnik-myschool://authRegionRedirect"
-        case .moscow: return "https://school.mos.ru/"
-        }
-    }
-
-    var cookieHosts: [String] {
-        switch self {
-        case .mosreg: return ["myschool.mosreg.ru", "mosreg.ru", "authedu.mosreg.ru"]
-        case .moscow: return ["dnevnik.mos.ru", "mos.ru", "school.mos.ru"]
-        }
-    }
-}
-
 struct Session: Codable {
-    var region: Region
     var token: String
     var refresh: String?
     var profileId: Int64
@@ -59,8 +16,11 @@ struct Session: Codable {
     var netCookies: String?
     var netStudent: String?
     var netYear: String?
+    // «Моя школа» (Госуслуги): kind == "epgu"
+    var ep: [String: String]?
 
     var isNet: Bool { kind == "net" }
+    var isEpgu: Bool { kind == "epgu" }
     var serviceTitle: String { isNet ? "Сетевой город" : "Моя школа" }
 }
 
