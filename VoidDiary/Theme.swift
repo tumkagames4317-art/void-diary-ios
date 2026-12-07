@@ -23,7 +23,7 @@ enum Theme {
     static let text = dyn(0x0A0A10, 0xF3F3F6)
     static let dim = dyn(0x6A6A78, 0x8E8E9C)
     static let glassTint = dyn(0xFFFFFF, 0xFFFFFF).opacity(0.06)
-    static let glassEdge = dyn(0xFFFFFF, 0xFFFFFF).opacity(0.28)
+    static let glassEdge = dyn(0xFFFFFF, 0xFFFFFF).opacity(0.18)
 
     static let accents: [(name: String, color: Color)] = [
         ("Неон", dyn(0x5B3DF5, 0xA796FF)),
@@ -51,10 +51,8 @@ struct GlassModifier<S: Shape>: ViewModifier {
     let shape: S
     func body(content: Content) -> some View {
         content
-            .background(shape.fill(.ultraThinMaterial))
-            .background(shape.fill(Theme.glassTint))
+            .background(shape.fill(Theme.card.opacity(0.78)))
             .overlay(shape.stroke(Theme.glassEdge, lineWidth: 1))
-            .shadow(color: Color.black.opacity(0.12), radius: 14, x: 0, y: 6)
     }
 }
 
@@ -63,7 +61,7 @@ struct CardModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(pad)
-            .modifier(GlassModifier(shape: RoundedRectangle(cornerRadius: 26, style: .continuous)))
+            .modifier(GlassModifier(shape: RoundedRectangle(cornerRadius: 24, style: .continuous)))
     }
 }
 
@@ -78,12 +76,8 @@ struct VoidBackground: View {
     var body: some View {
         ZStack {
             Theme.bg
-            Circle().fill(Theme.accent(accent).opacity(0.30))
-                .frame(width: 320, height: 320).blur(radius: 90)
-                .offset(x: -130, y: -280)
-            Circle().fill(Theme.accent((accent + 4) % Theme.accents.count).opacity(0.20))
-                .frame(width: 300, height: 300).blur(radius: 100)
-                .offset(x: 150, y: 320)
+            LinearGradient(colors: [Theme.accent(accent).opacity(0.14), Color.clear],
+                           startPoint: .topLeading, endPoint: .center)
         }
         .ignoresSafeArea()
     }

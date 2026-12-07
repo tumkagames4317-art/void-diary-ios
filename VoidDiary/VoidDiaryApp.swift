@@ -48,17 +48,19 @@ struct RootView: View {
     }
 }
 
+enum AddSheet: String, Identifiable {
+    case homework, lesson, mark
+    var id: String { rawValue }
+}
+
 struct MainTabs: View {
     @EnvironmentObject var model: AppModel
     @State private var tab = 0
     @State private var settings = false
+    @State private var chooseAdd = false
+    @State private var add: AddSheet?
 
-    private let items: [(String, String)] = [
-        ("Стена", "square.grid.2x2.fill"),
-        ("ДЗ", "checklist"),
-        ("Уроки", "calendar"),
-        ("Оценки", "chart.bar.fill"),
-    ]
+    private let names = ["Стена", "ДЗ", "Уроки", "Оценки"]
 
     var body: some View {
         Group {
@@ -69,35 +71,66 @@ struct MainTabs: View {
             default: WallView(openSettings: { settings = true }, openTab: { tab = $0 })
             }
         }
-        .safeAreaInset(edge: .bottom) { island }
+        .safeAreaInset(edge: .bottom) { bar }
         .sheet(isPresented: $settings) {
             SettingsView().environmentObject(model)
+        }
+        .sheet(item: $add) { a in
+            switch a {
+            case .homework:
+                HomeworkEditor(hw: Homework(id: "C|" + UUID().uuidString, subject: "", text: "",
+                                            due: D.str(D.add(Date(), days: 1)), done: false, custom: true, edited: false))
+                    .environmentObject(model)
+            case .lesson:
+                LessonEditor(lesson: Lesson(id: "C|" + UUID().uuidString, date: D.str(Date()), start: "08:30", end: "09:15",
+                                            subject: "", room: "", teacher: "", cancelled: false, custom: true, edited: false))
+                    .environmentObject(model)
+            case .mark:
+                MarkEditor(mark: Mark(id: "C|" + UUID().uuidString, subject: "", value: "5", weight: 1,
+                                      date: D.str(Date()), note: "", custom: true, edited: false))
+                    .environmentObject(model)
+            }
+        }
+        .confirmationDialog("Добавить", isPresented: $chooseAdd, titleVisibility: .visible) {
+            Button("Домашку") { add = .homework }
+            Button("Урок") { add = .lesson }
+            Button("Оценку") { add = .mark }
         }
         .onAppear { model.refreshIfStale() }
     }
 
-    var island: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<items.count, id: \.self) { i in
-                Button { tab = i } label: {
-                    VStack(spacing: 2) {
-                        Image(systemName: items[i].1).font(.system(size: 17, weight: .semibold))
-                        Text(items[i].0).font(.system(size: 10.5, weight: .semibold, design: .rounded))
+    var bar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 0) {
+                ForEach(0..<names.count, id: \.self) { i in
+                    Button { tab = i } label: {
+                        Text(names[i])
+                            .font(.system(size: 13.5, weight: .medium, design: .rounded))
+                            .foregroundColor(tab == i ? Theme.bg : Theme.text)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 38)
+                            .background(Capsule().fill(tab == i ? Theme.text : Color.clear))
+                            .contentShape(Capsule())
                     }
-                    .foregroundColor(tab == i ? Color.accentColor : Theme.dim)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(
-                        Capsule().fill(tab == i ? Color.accentColor.opacity(0.16) : Color.clear)
-                    )
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .padding(4)
+            .background(Capsule().fill(Theme.bg))
+            .overlay(Capsule().stroke(Theme.text.opacity(0.5), lineWidth: 1.2))
+            Button { chooseAdd = true } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundColor(Theme.bg)
+                    .frame(width: 54, height: 54)
+                    .background(Circle().fill(Theme.text))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
         }
-        .padding(6)
-        .glass(shape: Capsule())
-        .padding(.horizontal, 28)
-        .padding(.bottom, 6)
+        .padding(.horizontal, 18)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
     }
 }
 
