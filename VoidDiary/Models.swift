@@ -79,12 +79,16 @@ struct Mark: Codable, Identifiable, Hashable, Syncable {
 }
 
 struct Snapshot: Codable {
-    var lessons: [Lesson] = []
+    var lessons: [Lesson] = []      // старый формат, только для миграции
     var homework: [Homework] = []
     var marks: [Mark] = []
     var deleted: [String] = []
     var doneLocal: [String: Bool] = [:]
     var lastSync: Date?
+    var lay: Layer<Lesson>?
+    var hLay: Layer<Homework>?
+    var mLay: Layer<Mark>?
+    var modes: [Int]?
 }
 
 func mergeRemote<T: Syncable>(local: [T], remote: [T], deleted: Set<String>) -> [T] {

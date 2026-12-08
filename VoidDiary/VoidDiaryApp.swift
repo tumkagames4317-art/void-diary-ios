@@ -38,7 +38,7 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if model.session == nil {
+            if model.session == nil && !model.localOnly {
                 WelcomeView()
             } else {
                 MainTabs()
@@ -70,6 +70,9 @@ struct MainTabs: View {
         }
         .sheet(isPresented: $settings) {
             SettingsView().environmentObject(model)
+        }
+        .sheet(isPresented: Binding(get: { !model.sourcesAsked }, set: { _ in })) {
+            SourcesSetupView().environmentObject(model).interactiveDismissDisabled()
         }
         .onAppear { model.refreshIfStale() }
     }
@@ -106,6 +109,10 @@ struct WelcomeView: View {
                 if !error.isEmpty {
                     Text(error).font(.system(size: 13)).foregroundColor(Theme.markColor(2))
                 }
+                Button("Без входа, только локально") { model.enterLocalOnly() }
+                    .font(.system(size: 14))
+                    .foregroundColor(Theme.dim)
+                    .frame(maxWidth: .infinity)
                 if busy { ProgressView().frame(maxWidth: .infinity) }
                 Spacer().frame(height: 8)
             }
