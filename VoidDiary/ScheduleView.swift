@@ -97,6 +97,7 @@ struct ScheduleView: View {
 
     func subtitle(_ l: Lesson) -> String {
         var sub: [String] = []
+        if let n = l.num { sub.append("\(n) урок") }
         if !l.room.isEmpty { sub.append("каб. " + l.room) }
         if !l.teacher.isEmpty { sub.append(l.teacher) }
         if l.cancelled { sub.append("отменён") }
@@ -138,6 +139,7 @@ struct LessonEditor: View {
     @State private var start = Date()
     @State private var end = Date()
     @State private var day = Date()
+    @State private var num = 0
     private let isNew: Bool
 
     init(lesson: Lesson) {
@@ -155,6 +157,16 @@ struct LessonEditor: View {
                 }
                 Section("Когда") {
                     DatePicker("День", selection: $day, displayedComponents: .date)
+                    Stepper(value: $num, in: 0...Bells.maxCount) {
+                        Text(num == 0 ? "Номер урока: не указан" : "Урок № \(num)")
+                    }
+                    .onChange(of: num) { n in
+                        if n > 0 {
+                            let b = Bells.time(n)
+                            start = D.time(b.0)
+                            end = D.time(b.1)
+                        }
+                    }
                     DatePicker("Начало", selection: $start, displayedComponents: .hourAndMinute)
                     DatePicker("Конец", selection: $end, displayedComponents: .hourAndMinute)
                     Toggle("Урок отменён", isOn: $lesson.cancelled)
@@ -180,6 +192,7 @@ struct LessonEditor: View {
                         l.start = D.time(start)
                         l.end = D.time(end)
                         l.date = D.str(day)
+                        l.num = num == 0 ? nil : num
                         if l.subject.trimmingCharacters(in: .whitespaces).isEmpty { l.subject = "Урок" }
                         model.save(lesson: l)
                         dismiss()
@@ -190,6 +203,59 @@ struct LessonEditor: View {
                 start = D.time(lesson.start)
                 end = D.time(lesson.end)
                 day = D.date(lesson.date) ?? Date()
+                num = lesson.num ?? 0
+            }
+        }
+    }
+}
+
+/// Звонки: время начала и конца каждого урока, можно добавить до 12.
+struct BellsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var rows: [(Date, Date)] = []
+
+    var body: some View {
+        Nav {
+            Form {
+                Section("Расписание звонков") {
+                    ForEach(rows.indices, id: \.self) { i in
+                        HStack {
+                            Text("\(i + 1)").font(.system(size: 17, weight: .bold, design: .rounded)).frame(width: 28, alignment: .leading)
+                            DatePicker("", selection: Binding(get: { rows[i].0 }, set: { rows[i].0 = $0 }), displayedComponents: .hourAndMinute).labelsHidden()
+                            Text("–")
+                            DatePicker("", selection: Binding(get: { rows[i].1 }, set: { rows[i].1 = $0 }), displayedComponents: .hourAndMinute).labelsHidden()
+                        }
+                    }
+                }
+                Section {
+                    Button("+ урок") {
+                        guard rows.count < Bells.maxCount else { return }
+                        let last = rows.last?.1 ?? D.time("08:20")
+                        let s = D.add10(last)
+                        rows.append((s, s.addingTimeInterval(45 * 60)))
+                    }
+                    .disabled(rows.count >= Bells.maxCount)
+                    Button("− последний", role: .destructive) {
+                        if rows.count > 1 { rows.removeLast() }
+                    }
+                    .disabled(rows.count <= 1)
+                }
+            }
+            .hideFormBackground()
+            .background(VoidBackground())
+            .navigationTitle("Звонки")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Готово") {
+                        Bells.all = rows.map { (D.time($0.0), D.time($0.1)) }
+                        dismiss()
+                    }
+                }
+            }
+            .onAppear {
+                rows = Bells.all.map { (D.time($0.0), D.time($0.1)) }
             }
         }
     }

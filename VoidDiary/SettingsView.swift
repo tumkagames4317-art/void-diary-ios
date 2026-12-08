@@ -6,6 +6,7 @@ struct SettingsView: View {
     @AppStorage("mode") private var mode = 0
     @State private var confirmLogout = false
     @State private var confirmReset = false
+    @State private var bells = false
     @Environment(\.presentationMode) private var presentation
 
     var body: some View {
@@ -17,6 +18,7 @@ struct SettingsView: View {
                         account
                         sync
                         look
+                        bellsCard
                         edits
                         SourcesCard()
                         Text("Правки живут только на этом телефоне: в «Мою школу» они не отправляются. Обновление с сервера не затирает то, что ты поправил, и не воскрешает удалённое.")
@@ -107,6 +109,18 @@ struct SettingsView: View {
                 }
             }
             .padding(.vertical, 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(pad: 18)
+    }
+
+    var bellsCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionLabel("Звонки")
+            Text("Время уроков по номерам, до \(Bells.maxCount) уроков. Номер выбирается при добавлении урока, время подставится само.")
+                .font(.system(size: 12.5)).foregroundColor(Theme.dim)
+            Button("Расписание звонков") { bells = true }
+                .sheet(isPresented: $bells) { BellsView() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card(pad: 18)

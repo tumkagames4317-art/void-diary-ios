@@ -41,6 +41,7 @@ struct Lesson: Codable, Identifiable, Hashable, Syncable {
     var cancelled: Bool
     var custom: Bool
     var edited: Bool
+    var num: Int? = nil     // номер урока (1…12), по нему подставляется время из звонков
 }
 
 struct Homework: Codable, Identifiable, Hashable, Syncable {
@@ -143,6 +144,9 @@ enum D {
 
     static func time(_ d: Date) -> String { hm.string(from: d) }
 
+    /// Через 10 минут после d (перемена между уроками).
+    static func add10(_ d: Date) -> Date { d.addingTimeInterval(10 * 60) }
+
     static let dayLong: DateFormatter = {
         let f = DateFormatter()
         f.locale = Locale(identifier: "ru_RU")
@@ -194,4 +198,33 @@ func weightedAverage(_ marks: [Mark]) -> Double? {
 func fmtAvg(_ v: Double?) -> String {
     guard let v = v else { return "—" }
     return String(format: "%.2f", v).replacingOccurrences(of: ".", with: ",")
+}
+
+/// Расписание звонков: до 12 уроков, по умолчанию 8. Хранится на телефоне.
+enum Bells {
+    static let maxCount = 12
+    private static let key = "bells.v1"
+
+    static func standard(_ n: Int) -> (String, String) {
+        let start = 8 * 60 + 30 + (n - 1) * 55 + (n >= 3 ? 10 : 0) + (n >= 5 ? 5 : 0)
+        func f(_ m: Int) -> String { String(format: "%02d:%02d", m / 60, m % 60) }
+        return (f(start), f(start + 45))
+    }
+
+    static var all: [(String, String)] {
+        get {
+            if let raw = UserDefaults.standard.array(forKey: key) as? [[String]], !raw.isEmpty {
+                return raw.compactMap { $0.count == 2 ? ($0[0], $0[1]) : nil }
+            }
+            return (1...8).map { standard($0) }
+        }
+        set {
+            UserDefaults.standard.set(newValue.map { [$0.0, $0.1] }, forKey: key)
+        }
+    }
+
+    static func time(_ n: Int) -> (String, String) {
+        let a = all
+        return n >= 1 && n <= a.count ? a[n - 1] : standard(n)
+    }
 }
