@@ -52,7 +52,7 @@ struct GlassModifier<S: Shape>: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(shape.fill(Theme.card))
-            .overlay(shape.stroke(Theme.glassEdge, lineWidth: 1))
+            .overlay(shape.stroke(Theme.line, lineWidth: 1))
     }
 }
 
@@ -61,7 +61,7 @@ struct CardModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(pad)
-            .modifier(GlassModifier(shape: RoundedRectangle(cornerRadius: 24, style: .continuous)))
+            .modifier(GlassModifier(shape: RoundedRectangle(cornerRadius: 20, style: .continuous)))
     }
 }
 
@@ -69,6 +69,14 @@ extension View {
     func card(pad: CGFloat = 16) -> some View { modifier(CardModifier(pad: pad)) }
     func glassCard(pad: CGFloat = 16) -> some View { modifier(CardModifier(pad: pad)) }
     func glass<S: Shape>(shape: S) -> some View { modifier(GlassModifier(shape: shape)) }
+}
+
+struct PressScale: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.88 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+    }
 }
 
 struct VoidBackground: View {

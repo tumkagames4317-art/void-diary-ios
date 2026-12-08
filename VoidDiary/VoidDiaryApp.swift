@@ -48,91 +48,30 @@ struct RootView: View {
     }
 }
 
-enum AddSheet: String, Identifiable {
-    case homework, lesson, mark
-    var id: String { rawValue }
-}
-
 struct MainTabs: View {
     @EnvironmentObject var model: AppModel
     @State private var tab = 0
     @State private var settings = false
-    @State private var chooseAdd = false
-    @State private var add: AddSheet?
-
-    private let names = ["Стена", "ДЗ", "Уроки", "Оценки"]
 
     var body: some View {
-        VStack(spacing: 0) {
-            Group {
-                switch tab {
-                case 1: HomeworkView()
-                case 2: ScheduleView()
-                case 3: GradesView()
-                default: WallView(openSettings: { settings = true }, openTab: { tab = $0 })
-                }
-            }
-            bar
+        TabView(selection: $tab) {
+            WallView(openSettings: { settings = true }, openTab: { tab = $0 })
+                .tabItem { Label("Стена", systemImage: "circle.grid.3x3.fill") }
+                .tag(0)
+            HomeworkView()
+                .tabItem { Label("ДЗ", systemImage: "checklist") }
+                .tag(1)
+            ScheduleView()
+                .tabItem { Label("Уроки", systemImage: "calendar") }
+                .tag(2)
+            GradesView()
+                .tabItem { Label("Оценки", systemImage: "chart.bar.fill") }
+                .tag(3)
         }
         .sheet(isPresented: $settings) {
             SettingsView().environmentObject(model)
         }
-        .sheet(item: $add) { a in
-            switch a {
-            case .homework:
-                HomeworkEditor(hw: Homework(id: "C|" + UUID().uuidString, subject: "", text: "",
-                                            due: D.str(D.add(Date(), days: 1)), done: false, custom: true, edited: false))
-                    .environmentObject(model)
-            case .lesson:
-                LessonEditor(lesson: Lesson(id: "C|" + UUID().uuidString, date: D.str(Date()), start: "08:30", end: "09:15",
-                                            subject: "", room: "", teacher: "", cancelled: false, custom: true, edited: false))
-                    .environmentObject(model)
-            case .mark:
-                MarkEditor(mark: Mark(id: "C|" + UUID().uuidString, subject: "", value: "5", weight: 1,
-                                      date: D.str(Date()), note: "", custom: true, edited: false))
-                    .environmentObject(model)
-            }
-        }
-        .confirmationDialog("Добавить", isPresented: $chooseAdd, titleVisibility: .visible) {
-            Button("Домашку") { add = .homework }
-            Button("Урок") { add = .lesson }
-            Button("Оценку") { add = .mark }
-        }
         .onAppear { model.refreshIfStale() }
-    }
-
-    var bar: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 0) {
-                ForEach(0..<names.count, id: \.self) { i in
-                    Button { tab = i } label: {
-                        Text(names[i])
-                            .font(.system(size: 13.5, weight: .medium, design: .rounded))
-                            .foregroundColor(tab == i ? Theme.bg : Theme.text)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 38)
-                            .background(Capsule().fill(tab == i ? Theme.text : Color.clear))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(4)
-            .background(Capsule().fill(Theme.bg))
-            .overlay(Capsule().stroke(Theme.text.opacity(0.5), lineWidth: 1.2))
-            Button { chooseAdd = true } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundColor(Theme.bg)
-                    .frame(width: 54, height: 54)
-                    .background(Circle().fill(Theme.text))
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-        }
-        .padding(.horizontal, 18)
-        .padding(.top, 8)
-        .padding(.bottom, 4)
     }
 }
 
