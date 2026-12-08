@@ -17,8 +17,8 @@ struct SettingsView: View {
                         account
                         sync
                         look
-                        SourcesCard()
                         edits
+                        SourcesCard()
                         Text("Правки живут только на этом телефоне: в «Мою школу» они не отправляются. Обновление с сервера не затирает то, что ты поправил, и не воскрешает удалённое.")
                             .font(.system(size: 12.5))
                             .foregroundColor(Theme.dim)
