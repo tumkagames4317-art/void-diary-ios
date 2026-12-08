@@ -220,7 +220,7 @@ final class EpguApi {
 
     func rawAuthed(_ method: String, _ path: String, _ body: String?) async throws -> EpguResp {
         let r = try await raw(method, path, body)
-        if r.code == 401 || r.code == 403 {
+        if r.code == 401 || r.code == 403 || r.code == 419 || r.code == 440 {
             if try await refresh() { return try await raw(method, path, body) }
         }
         return r
@@ -291,11 +291,17 @@ final class EpguApi {
                     break
                 }
             } catch let e as ApiError {
-                if case .http(let c, _) = e, c == 401 || c == 403 { lastError = e; continue }
+                lastError = e
+                if case .http = e { continue }
                 throw e
             }
         }
         guard let st = student else {
+            if let e = lastError as? ApiError, case .http(let c, let body) = e {
+                let d = epguObj(body).str("error_description")
+                if c == 401 || c == 403 { throw e }
+                throw ApiError.bad("На Госуслугах не найден ученик" + (d.isEmpty ? "" : " («" + d + "»)") + ". Войди тем аккаунтом, к которому в «Моей школе» привязан ученик (или родителем ребёнка), и проверь, что школа подключена.")
+            }
             if let e = lastError { throw e }
             throw ApiError.bad("На Госуслугах не найден профиль ученика (role=STUDENT/PARENT). Проверь, что школа подключена к «Моей школе»")
         }
@@ -306,6 +312,7 @@ final class EpguApi {
                 _ = try? await rawAuthed("POST", "api/myschool/v1/auth/prn", String(data: d, encoding: .utf8) ?? "{}")
             }
         }
+        ep["region"] = st.str("student_region")
         await welcome(sid, st.str("student_region"))
         var name = (st.str("student_first_name") + " " + st.str("student_last_name")).trimmingCharacters(in: .whitespaces)
         if name.isEmpty { name = "Ученик" }
@@ -338,6 +345,17 @@ final class EpguApi {
     // MARK: - datamart
 
     func datamart(_ sid: String, _ reqs: [(String, String)]) async throws -> [String: [JSON]] {
+        let first = try await datamartOnce(sid, reqs)
+        if first.allError {
+            await welcome(sid, ep["region"] ?? "")
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            let second = try await datamartOnce(sid, reqs)
+            return second.map
+        }
+        return first.map
+    }
+
+    func datamartOnce(_ sid: String, _ reqs: [(String, String)]) async throws -> (map: [String: [JSON]], allError: Bool) {
         if sid.isEmpty { throw ApiError.bad("Нет идентификатора ученика — выйди и войди снова") }
         var order: [String: [String]] = [:]
         var rows: [String: [String: JSON]] = [:]
@@ -373,7 +391,7 @@ final class EpguApi {
                     idx += 1
                     guard let row = any as? JSON else { continue }
                     var key = row.str("marks_id")
-                    if key.isEmpty { key = row.str("object_id") }
+                    if key.isEmpty && !t.contains("marks") { key = row.str("object_id") }
                     if key.isEmpty && t.contains("lessons") { key = row.str("lesson_id") }
                     if key.isEmpty { key = row.str("homeworks_id") }
                     if key.isEmpty { key = "#\(rows[t]?.count ?? 0)_\(i)_\(idx)" }
@@ -387,14 +405,12 @@ final class EpguApi {
                 }
             }
         }
-        if total > 0 && errors == total {
-            throw ApiError.bad("«Моя школа» ответила data_status=error на все запросы — данные региона ещё не готовы или школа не подключена")
-        }
+        let allError = total > 0 && errors == total
         var out: [String: [JSON]] = [:]
         for (t, keys) in order {
             out[t] = keys.compactMap { rows[t]?[$0] }
         }
-        return out
+        return (out, allError)
     }
 
     static func weekIds(from: Date, to: Date) -> [String] {
@@ -429,6 +445,11 @@ final class EpguApi {
 
     // MARK: - данные
 
+    /// Обновить сессию Госуслуг перед синхронизацией, чтобы не ловить «сессия истекла».
+    func warmUp() async {
+        _ = try? await refresh()
+    }
+
     var sid: String { ep["sid"] ?? "" }
 
     func schedule(from: Date, to: Date) async throws -> [Lesson] {
@@ -458,7 +479,9 @@ final class EpguApi {
         return out
     }
 
-    func homework(from: Date, to: Date) async throws -> [Homework] {
+    func homework(from rawFrom: Date, to rawTo: Date) async throws -> [Homework] {
+        let from = D.add(rawFrom, days: -30)
+        let to = D.add(rawTo, days: 60)
         let reqs = EpguApi.weekIds(from: from, to: to).map { ("student_homeworks_materials", $0) }
         let map = try await datamart(sid, reqs)
         let a = D.str(from)

@@ -16,6 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Pack sources into the app bundle
+        run: git archive --format=zip -o VoidDiary/source.zip HEAD
+
       - name: Install XcodeGen
         run: brew install xcodegen
 

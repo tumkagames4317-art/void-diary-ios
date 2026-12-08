@@ -127,6 +127,7 @@ final class AppModel: ObservableObject {
             return
         }
         let api = EpguApi(ep: s.ep ?? [:])
+        await api.warmUp()
         let today = Date()
         let from = D.add(D.monday(today), days: -14)
         let to = D.add(D.monday(today), days: 34)

@@ -156,7 +156,8 @@ final class NetApi {
                                         subject: name, room: l.str("room"), teacher: "",
                                         cancelled: false, custom: false, edited: false))
                 for a in l.arr("assignments") {
-                    let aid = a.str("id")
+                    var aid = a.str("id")
+                    if aid.isEmpty { aid = "\(date)|\(num)|\(a.str("assignmentName"))" }
                     let title = a.str("assignmentName")
                     if let m = a.obj("mark") {
                         let val = m.str("mark")
