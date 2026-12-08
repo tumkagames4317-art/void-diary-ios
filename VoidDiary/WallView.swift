@@ -26,7 +26,7 @@ struct WallView: View {
                 VoidBackground()
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 18) {
-                        TimelineView(.periodic(from: Date(), by: 1)) { ctx in
+                        TimelineView(.periodic(from: Date(), by: 20)) { ctx in
                             VStack(alignment: .leading, spacing: 14) {
                                 headline(ctx.date)
                                 clock(ctx.date)
@@ -102,7 +102,7 @@ struct WallView: View {
         let c = D.cal.dateComponents([.hour, .minute, .second], from: now)
         let h = c.hour ?? 0
         let m = c.minute ?? 0
-        let colonOn = (c.second ?? 0) % 2 == 0
+        let colonOn = true
         let digits = [h / 10, h % 10, m / 10, m % 10]
         let col = Theme.accent(accent)
         return Canvas { ctx, size in
@@ -188,9 +188,7 @@ struct WallView: View {
                 Text("Всё сделано")
                     .font(.system(size: 14)).foregroundColor(Theme.dim)
             } else {
-                TimelineView(.periodic(from: Date(), by: 0.12)) { ctx in
-                    dropField(list, ctx.date.timeIntervalSinceReferenceDate)
-                }
+                dropField(list)
                 .frame(height: 150)
                 if pending.count > 8 {
                     Button { openTab(1) } label: {
@@ -202,7 +200,7 @@ struct WallView: View {
         }
     }
 
-    func dropField(_ list: [Homework], _ t: Double) -> some View {
+    func dropField(_ list: [Homework]) -> some View {
         GeometryReader { g in
             let n = list.count
             let slot = g.size.width / CGFloat(n)
@@ -213,7 +211,6 @@ struct WallView: View {
                     let r = min(slot * 0.5, 34) * CGFloat(0.78 + 0.34 * seed)
                     let cx = slot * (CGFloat(i) + 0.5)
                     let rest = g.size.height - r - CGFloat(i % 2) * min(r * 1.3, g.size.height - 2 * r)
-                    let bob = CGFloat(sin(t / 0.7 + Double(i))) * 1.8
                     Button { model.toggleDone(h) } label: {
                         ZStack {
                             Circle().fill(Theme.text)
@@ -225,7 +222,7 @@ struct WallView: View {
                         .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .position(x: cx, y: rest + bob)
+                    .position(x: cx, y: rest)
                 }
             }
         }

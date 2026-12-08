@@ -15,7 +15,7 @@ struct ScheduleView: View {
             ZStack {
                 VoidBackground()
                 ScrollView {
-                    VStack(spacing: 16) {
+                    LazyVStack(spacing: 16) {
                         weekStrip
                         let items = model.lessons(on: day)
                         if items.isEmpty {

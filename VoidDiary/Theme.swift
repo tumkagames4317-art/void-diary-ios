@@ -51,7 +51,7 @@ struct GlassModifier<S: Shape>: ViewModifier {
     let shape: S
     func body(content: Content) -> some View {
         content
-            .background(shape.fill(Theme.card.opacity(0.78)))
+            .background(shape.fill(Theme.card))
             .overlay(shape.stroke(Theme.glassEdge, lineWidth: 1))
     }
 }
@@ -72,14 +72,8 @@ extension View {
 }
 
 struct VoidBackground: View {
-    @AppStorage("accent") private var accent = 0
     var body: some View {
-        ZStack {
-            Theme.bg
-            LinearGradient(colors: [Theme.accent(accent).opacity(0.14), Color.clear],
-                           startPoint: .topLeading, endPoint: .center)
-        }
-        .ignoresSafeArea()
+        Theme.bg.ignoresSafeArea()
     }
 }
 

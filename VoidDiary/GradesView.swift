@@ -24,7 +24,7 @@ struct GradesView: View {
             ZStack {
                 VoidBackground()
                 ScrollView {
-                    VStack(spacing: 14) {
+                    LazyVStack(spacing: 14) {
                         overall
                         if model.marks.isEmpty {
                             Text("Оценок пока нет. Потяни вниз, чтобы обновить, или добавь свою кнопкой «+».")

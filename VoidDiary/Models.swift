@@ -105,12 +105,12 @@ enum D {
         return f
     }()
 
-    static var cal: Calendar {
+    static let cal: Calendar = {
         var c = Calendar(identifier: .iso8601)
         c.locale = Locale(identifier: "ru_RU")
         c.firstWeekday = 2
         return c
-    }
+    }()
 
     static func str(_ d: Date) -> String { iso.string(from: d) }
     static func date(_ s: String) -> Date? { iso.date(from: s) }

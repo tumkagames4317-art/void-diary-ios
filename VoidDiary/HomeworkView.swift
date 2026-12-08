@@ -26,7 +26,7 @@ struct HomeworkView: View {
             ZStack {
                 VoidBackground()
                 ScrollView {
-                    VStack(spacing: 16) {
+                    LazyVStack(spacing: 16) {
                         Picker("", selection: $showDone) {
                             Text("Актуальные").tag(false)
                             Text("Сделано").tag(true)

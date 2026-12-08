@@ -63,15 +63,17 @@ struct MainTabs: View {
     private let names = ["Стена", "ДЗ", "Уроки", "Оценки"]
 
     var body: some View {
-        Group {
-            switch tab {
-            case 1: HomeworkView()
-            case 2: ScheduleView()
-            case 3: GradesView()
-            default: WallView(openSettings: { settings = true }, openTab: { tab = $0 })
+        VStack(spacing: 0) {
+            Group {
+                switch tab {
+                case 1: HomeworkView()
+                case 2: ScheduleView()
+                case 3: GradesView()
+                default: WallView(openSettings: { settings = true }, openTab: { tab = $0 })
+                }
             }
+            bar
         }
-        .safeAreaInset(edge: .bottom) { bar }
         .sheet(isPresented: $settings) {
             SettingsView().environmentObject(model)
         }
