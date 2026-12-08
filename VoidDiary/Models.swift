@@ -63,6 +63,14 @@ struct Mark: Codable, Identifiable, Hashable, Syncable {
     var custom: Bool
     var edited: Bool
 
+    /// «3/2» — две оценки за один урок: считаем обе.
+    var numbers: [Double] {
+        value.split(whereSeparator: { $0 == "/" || $0 == "\\" }).compactMap { part in
+            guard let c = part.trimmingCharacters(in: .whitespaces).first, let n = Int(String(c)), n >= 1, n <= 5 else { return nil }
+            return Double(n)
+        }
+    }
+
     var number: Double? {
         let digits = value.filter { $0.isNumber }
         guard let first = digits.first, let n = Int(String(first)), n >= 1, n <= 5 else { return nil }
@@ -169,8 +177,8 @@ func weightedAverage(_ marks: [Mark]) -> Double? {
     var sum = 0.0
     var w = 0.0
     for m in marks {
-        if let n = m.number {
-            let k = Double(max(1, m.weight))
+        let k = Double(max(1, m.weight))
+        for n in m.numbers {
             sum += n * k
             w += k
         }
