@@ -32,7 +32,12 @@ struct WallView: View {
         Nav {
             ZStack(alignment: .top) {
                 VoidBackground()
-                Glow(color: Theme.accent(accent))
+                // свечение не должно расширять экран: на 375-точечных iPhone (XS, X, 6s) оно шире и растягивало всю стену
+                Color.clear
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay(Glow(color: Theme.accent(accent)), alignment: .top)
+                    .clipped()
+                    .allowsHitTesting(false)
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
                         topBar

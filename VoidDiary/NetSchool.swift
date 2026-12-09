@@ -109,7 +109,15 @@ final class NetApi {
     /// Ученик и учебный год, если вход не успел их поймать.
     func resolve() async throws {
         if (session.netStudent ?? "").isEmpty {
-            let r = try await get("/webapi/student/diary/init")
+            let r: Any
+            do {
+                r = try await get("/webapi/student/diary/init")
+            } catch let e as ApiError {
+                if case .http(let c, _) = e, c == 404 {
+                    throw ApiError.bad("На этом сайте нет интерфейса «Сетевого города» (/webapi не найден). Похоже, это другая система (например, «Электронный журнал» или Ruobr), приложение с такими не работает.")
+                }
+                throw e
+            }
             if let o = r as? JSON {
                 var sid = o.str("currentStudentId")
                 if sid == "0" || sid == "-1" || sid == "null" { sid = "" }

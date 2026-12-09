@@ -299,6 +299,9 @@ final class EpguApi {
         guard let st = student else {
             if let e = lastError as? ApiError, case .http(let c, let body) = e {
                 let d = epguObj(body).str("error_description")
+                if c == 403 && d.contains("уровень") {
+                    throw ApiError.bad("«Моя школа» не пускает с этой учётной записью Госуслуг: нужна подтверждённая (не упрощённая). Подтверди её через МФЦ, банк или Почту России и войди снова.")
+                }
                 if c == 401 || c == 403 { throw e }
                 throw ApiError.bad("На Госуслугах не найден ученик" + (d.isEmpty ? "" : " («" + d + "»)") + ". Войди тем аккаунтом, к которому в «Моей школе» привязан ученик (или родителем ребёнка), и проверь, что школа подключена.")
             }
