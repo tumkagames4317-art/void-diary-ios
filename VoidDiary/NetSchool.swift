@@ -36,7 +36,9 @@ enum NetSchool {
         var t = s.trimmingCharacters(in: .whitespacesAndNewlines)
         if t.isEmpty { return "" }
         if !t.lowercased().hasPrefix("http") { t = "https://" + t }
-        guard let u = URL(string: t), let host = u.host else { return "" }
+        guard let u = URL(string: t), let host = u.host, !host.isEmpty,
+              host.range(of: "^[\\p{L}\\p{N}.-]+$", options: .regularExpression) != nil,
+              host.contains(".") || host == "localhost" else { return "" }
         let scheme = u.scheme ?? "https"
         if let p = u.port { return "\(scheme)://\(host):\(p)" }
         return "\(scheme)://\(host)"
