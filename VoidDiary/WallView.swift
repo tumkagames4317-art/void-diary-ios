@@ -178,6 +178,9 @@ struct WallView: View {
     var drops: some View {
         let list = Array(pending.prefix(8))
         let rows = [Array(list.prefix(4)), Array(list.dropFirst(4))]
+        // 4 капли до 78pt + зазоры + сдвиг второго ряда = 368pt: на 375pt-экране (внутри карточки 307pt) это шире экрана и растягивало всю стену
+        let room = UIScreen.main.bounds.width - 36 - 32
+        let k = min(1, room / 368)
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 SectionLabel("Капли · домашка")
@@ -189,13 +192,13 @@ struct WallView: View {
                 VStack(spacing: 8) {
                     ForEach(0..<2, id: \.self) { r in
                         if !rows[r].isEmpty {
-                            HStack(spacing: 10) {
+                            HStack(spacing: 10 * k) {
                                 ForEach(Array(rows[r].enumerated()), id: \.element.id) { idx, h in
-                                    Drop(hw: h, index: idx + r * 4, accent: Theme.accent(accent)) { model.toggleDone(h) }
+                                    Drop(hw: h, index: idx + r * 4, accent: Theme.accent(accent), scale: k) { model.toggleDone(h) }
                                 }
                                 if rows[r].count < 4 { Spacer(minLength: 0) }
                             }
-                            .padding(.leading, r == 1 ? 26 : 0)
+                            .padding(.leading, r == 1 ? 26 * k : 0)
                         }
                     }
                 }
@@ -396,13 +399,14 @@ struct Drop: View {
     let hw: Homework
     let index: Int
     let accent: Color
+    var scale: CGFloat = 1
     var action: () -> Void
     @State private var up = false
     @State private var shown = false
 
     var size: CGFloat {
         let seed = hw.id.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 7 }
-        return 62 + CGFloat(seed) * 2.6
+        return (62 + CGFloat(seed) * 2.6) * scale
     }
 
     var abbr: String {
