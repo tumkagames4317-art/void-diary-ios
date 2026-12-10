@@ -11,7 +11,7 @@ enum Demo {
         return 0
     }
 
-    static func fill(_ m: AppModel) {
+    @MainActor static func fill(_ m: AppModel) {
         guard on, m.homework.isEmpty else { return }
         m.enterLocalOnly()
         let subj = ["Основы безопасности и защиты Родины", "Физика", "Биология", "Русский язык", "Вероятность и статистика",
