@@ -23,7 +23,7 @@ struct GradesView: View {
         Nav {
             ZStack {
                 VoidBackground()
-                ScrollView {
+                ScreenScroll {
                     LazyVStack(spacing: 14) {
                         overall
                         if model.marks.isEmpty {
@@ -105,7 +105,7 @@ struct SubjectMarksView: View {
     var body: some View {
         ZStack {
             VoidBackground()
-            ScrollView {
+            ScreenScroll {
                 VStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
                         SectionLabel("Средний балл")

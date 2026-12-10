@@ -38,7 +38,7 @@ struct WallView: View {
                     .overlay(Glow(color: Theme.accent(accent)), alignment: .top)
                     .clipped()
                     .allowsHitTesting(false)
-                ScrollView(showsIndicators: false) {
+                ScreenScroll(indicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
                         topBar
                         TimelineView(.periodic(from: Date(), by: 20)) { ctx in

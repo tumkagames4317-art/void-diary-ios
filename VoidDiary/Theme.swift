@@ -152,3 +152,19 @@ extension View {
         }
     }
 }
+
+/// Вертикальная прокрутка, содержимое которой не может стать шире экрана.
+/// Если что-то внутри окажется шире, вылезет только оно, а не весь экран (заголовок, часы, карточки остаются на месте).
+struct ScreenScroll<Content: View>: View {
+    var indicators = true
+    let content: Content
+    init(indicators: Bool = true, @ViewBuilder _ c: () -> Content) {
+        self.indicators = indicators
+        content = c()
+    }
+    var body: some View {
+        ScrollView(showsIndicators: indicators) {
+            content.frame(maxWidth: UIScreen.main.bounds.width)
+        }
+    }
+}

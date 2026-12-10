@@ -24,6 +24,7 @@ struct VoidDiaryApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
+                .onAppear { Demo.fill(model) }
                 .tint(Theme.accent(accent))
                 .preferredColorScheme(scheme)
                 .onChange(of: phase) { p in
@@ -50,7 +51,7 @@ struct RootView: View {
 
 struct MainTabs: View {
     @EnvironmentObject var model: AppModel
-    @State private var tab = 0
+    @State private var tab = Demo.startTab
     @State private var settings = false
 
     var body: some View {

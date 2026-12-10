@@ -54,3 +54,56 @@ jobs:
         with:
           name: build-log-${{ matrix.runner }}
           path: build.log
+
+  screens:
+    runs-on: macos-15-intel
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          git archive --format=zip -o VoidDiary/source.zip HEAD
+          xcodegen generate
+      - name: Pick runtime and create simulators
+        run: |
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']];print(r[-1]['identifier'])")
+          echo "runtime $RT"
+          xcrun simctl list devicetypes | grep -i iphone
+          for T in "iPhone 13 mini" "iPhone SE (3rd generation)" "iPhone 16 Pro Max"; do
+            TID=$(xcrun simctl list devicetypes -j | python3 -c "import json,sys;t=[x['identifier'] for x in json.load(sys.stdin)['devicetypes'] if x['name']=='$T'];print(t[0] if t else '')")
+            [ -z "$TID" ] && { echo "no $T"; continue; }
+            U=$(xcrun simctl create "shot-$T" "$TID" "$RT" || true)
+            [ -n "$U" ] && echo "$T|$U" >> sims.txt
+          done
+          cat sims.txt
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project VoidDiary.xcodeproj -scheme VoidDiary -configuration Debug \
+            -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath simbuild \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -n 30
+      - name: Screenshots
+        run: |
+          APP=$(ls -d simbuild/Build/Products/Debug-iphonesimulator/VoidDiary.app)
+          BID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
+          mkdir -p shots
+          while IFS='|' read -r NAME U; do
+            xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b
+            xcrun simctl ui "$U" appearance dark || true
+            xcrun simctl status_bar "$U" override --time "21:43" --batteryLevel 100 || true
+            xcrun simctl install "$U" "$APP"
+            for T in 0 1 2 3; do
+              xcrun simctl terminate "$U" "$BID" 2>/dev/null || true
+              xcrun simctl launch "$U" "$BID" -demoShots -tab $T
+              sleep 9
+              xcrun simctl io "$U" screenshot "shots/${NAME// /_}-tab$T.png"
+            done
+            xcrun simctl shutdown "$U"
+          done < sims.txt
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: shots

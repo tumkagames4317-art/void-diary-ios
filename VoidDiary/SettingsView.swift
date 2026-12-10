@@ -13,7 +13,7 @@ struct SettingsView: View {
         Nav {
             ZStack {
                 VoidBackground()
-                ScrollView {
+                ScreenScroll {
                     VStack(spacing: 16) {
                         account
                         sync
@@ -183,7 +183,7 @@ struct SourcesSetupView: View {
     var body: some View {
         ZStack {
             VoidBackground()
-            ScrollView {
+            ScreenScroll {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Откуда брать данные")
                         .font(.system(size: 26, weight: .bold, design: .rounded)).foregroundColor(Theme.text)
