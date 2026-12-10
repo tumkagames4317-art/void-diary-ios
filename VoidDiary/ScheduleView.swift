@@ -84,8 +84,8 @@ struct ScheduleView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .foregroundColor(sel ? Theme.bg : Theme.text)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(sel ? Color.accentColor : Color.clear))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(sel ? Color.clear : Theme.line, lineWidth: 1))
+                    .liquid(RoundedRectangle(cornerRadius: 14, style: .continuous), tint: sel ? Color.accentColor : nil, interactive: true,
+                            fill: sel ? Color.accentColor : Color.clear, line: sel ? Color.clear : Theme.line)
                 }
             }
             Button { day = D.add(day, days: 7) } label: {

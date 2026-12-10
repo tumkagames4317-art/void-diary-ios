@@ -108,15 +108,18 @@ struct WallView: View {
                     .foregroundColor(Theme.text)
             }
             Spacer()
-            Button { showAI = true } label: { roundIcon("sparkles") }
-                .buttonStyle(PressScale())
-            Menu {
-                Button("Домашку") { add = .homework }
-                Button("Урок") { add = .lesson }
-                Button("Оценку") { add = .mark }
-            } label: { roundIcon("plus") }
-            Button(action: openSettings) { roundIcon("gearshape.fill") }
-                .buttonStyle(PressScale())
+            HStack(spacing: 10) {
+                Button { showAI = true } label: { roundIcon("sparkles") }
+                    .buttonStyle(PressScale())
+                Menu {
+                    Button("Домашку") { add = .homework }
+                    Button("Урок") { add = .lesson }
+                    Button("Оценку") { add = .mark }
+                } label: { roundIcon("plus") }
+                Button(action: openSettings) { roundIcon("gearshape.fill") }
+                    .buttonStyle(PressScale())
+            }
+            .liquidGroup(spacing: 10)
         }
     }
 
@@ -125,8 +128,7 @@ struct WallView: View {
             .font(.system(size: 16, weight: .semibold))
             .foregroundColor(Theme.text)
             .frame(width: 40, height: 40)
-            .background(Circle().fill(Theme.card))
-            .overlay(Circle().stroke(Theme.line, lineWidth: 1))
+            .liquid(Circle(), interactive: true)
             .contentShape(Circle())
     }
 
@@ -203,8 +205,8 @@ struct WallView: View {
             }
             .foregroundColor(strong ? Theme.text : Theme.dim)
             .padding(.horizontal, 12).padding(.vertical, 7)
-            .background(Capsule().fill(strong ? Theme.card : Color.clear))
-            .overlay(Capsule().stroke(strong ? Theme.accent(accent).opacity(0.7) : Theme.line, lineWidth: 1))
+            .liquid(Capsule(), tint: strong ? Theme.accent(accent).opacity(0.28) : nil, interactive: true,
+                    fill: strong ? Theme.card : Color.clear, line: strong ? Theme.accent(accent).opacity(0.7) : Theme.line)
         }
         .buttonStyle(PressScale())
         .sheet(isPresented: $showSchool) { Nav { SchoolSettingsView() } }

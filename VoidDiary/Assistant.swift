@@ -310,7 +310,7 @@ struct AssistantView: View {
                     Text(q).font(.system(size: 14, weight: .medium, design: .rounded))
                         .foregroundColor(Theme.text)
                         .padding(.horizontal, 12).padding(.vertical, 8)
-                        .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
+                        .liquid(Capsule(), interactive: true, fill: Color.clear)
                 }
                 .buttonStyle(.plain)
             }
@@ -343,8 +343,8 @@ struct AssistantView: View {
             }
             .foregroundColor(mine ? Theme.bg : Theme.text)
             .padding(.horizontal, 14).padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(mine ? Color.accentColor : Theme.card))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(mine ? Color.clear : Theme.line, lineWidth: 1))
+            .liquid(RoundedRectangle(cornerRadius: 18, style: .continuous), tint: mine ? Color.accentColor : nil,
+                    fill: Theme.card, line: Theme.line)
             if !mine { Spacer(minLength: 24) }
         }
     }
@@ -354,8 +354,7 @@ struct AssistantView: View {
             TextField("Спроси или поручи…", text: $input)
                 .textFieldStyle(.plain)
                 .padding(.horizontal, 14).padding(.vertical, 11)
-                .background(Capsule().fill(Theme.card))
-                .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
+                .liquid(Capsule())
                 .submitLabel(.send)
                 .onSubmit(send)
             Button {
@@ -365,7 +364,7 @@ struct AssistantView: View {
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(Theme.bg)
                     .frame(width: 42, height: 42)
-                    .background(Circle().fill(Color.accentColor))
+                    .liquid(Circle(), tint: Color.accentColor, interactive: true)
             }
             .buttonStyle(PressScale())
             .disabled(!ai.busy && input.trimmingCharacters(in: .whitespaces).isEmpty)

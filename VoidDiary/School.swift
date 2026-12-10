@@ -432,8 +432,8 @@ struct SchoolSettingsView: View {
                     .foregroundColor(on ? Color.accentColor : Theme.dim)
             }
             .padding(.horizontal, 14).padding(.vertical, 11)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? Theme.card : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Color.accentColor.opacity(0.8) : Theme.line, lineWidth: 1))
+            .liquid(RoundedRectangle(cornerRadius: 16, style: .continuous), tint: on ? Color.accentColor.opacity(0.35) : nil, interactive: true,
+                    fill: on ? Theme.card : Color.clear, line: on ? Color.accentColor.opacity(0.8) : Theme.line)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -570,8 +570,8 @@ struct SchoolQuickSetup: View {
                         Text(items[i])
                             .font(.system(size: 13.5, weight: .semibold, design: .rounded))
                             .padding(.horizontal, 12).padding(.vertical, 8)
-                            .background(Capsule().fill(sel == i ? Color.accentColor : Color.clear))
-                            .overlay(Capsule().stroke(sel == i ? Color.clear : Theme.line, lineWidth: 1))
+                            .liquid(Capsule(), tint: sel == i ? Color.accentColor : nil, interactive: true,
+                                    fill: sel == i ? Color.accentColor : Color.clear, line: sel == i ? Color.clear : Theme.line)
                             .foregroundColor(sel == i ? Theme.bg : Theme.text)
                     }
                     .buttonStyle(.plain)

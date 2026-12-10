@@ -368,8 +368,7 @@ struct NetLoginView: View {
                         .font(.system(size: 13, weight: .medium, design: .rounded))
                         .foregroundColor(Theme.text)
                         .padding(.horizontal, 14).padding(.vertical, 8)
-                        .background(Capsule().fill(Theme.card))
-                        .overlay(Capsule().stroke(Theme.line, lineWidth: 1))
+                        .liquid(Capsule())
                     Button { force += 1 } label: {
                         Text("Я вошёл — продолжить")
                             .font(.system(size: 14, weight: .semibold, design: .rounded))
