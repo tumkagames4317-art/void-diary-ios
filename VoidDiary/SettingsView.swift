@@ -18,6 +18,8 @@ struct SettingsView: View {
                         account
                         sync
                         look
+                        schoolCard
+                        assistantCard
                         bellsCard
                         edits
                         SourcesCard()
@@ -74,7 +76,7 @@ struct SettingsView: View {
                 Text("Ещё не обновлялось").font(.system(size: 14)).foregroundColor(Theme.dim)
             }
             if !model.status.isEmpty {
-                Text(model.status).font(.system(size: 12.5)).foregroundColor(Theme.markColor(2))
+                Text(model.status).font(.system(size: 12.5)).foregroundColor(Theme.bad)
             }
             if model.session == nil {
                 Text("Вход не выполнен, работает только локальное хранилище.").font(.system(size: 12.5)).foregroundColor(Theme.dim)
@@ -109,6 +111,36 @@ struct SettingsView: View {
                 }
             }
             .padding(.vertical, 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(pad: 18)
+    }
+
+    var schoolCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Учебный год и оценки")
+            Text("\(GradeScale.current.name) · \(YearSystem.current.name.lowercased())")
+                .font(.system(size: 15, weight: .semibold, design: .rounded)).foregroundColor(Theme.text)
+            Text("Система оценок, четверти/триместры/модули, каникулы и свои выходные.")
+                .font(.system(size: 12.5)).foregroundColor(Theme.dim)
+            NavigationLink(destination: SchoolSettingsView(showsDone: false)) {
+                Text("Настроить").font(.system(size: 15, weight: .semibold))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(pad: 18)
+    }
+
+    var assistantCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Ассистент")
+            Text(AIConfig.key.isEmpty ? "Ключ не задан" : "\(AIConfig.model) · \(AIConfig.hostLabel)")
+                .font(.system(size: 15, weight: .semibold, design: .rounded)).foregroundColor(Theme.text)
+            Text("Отвечает по твоему расписанию, домашке и оценкам. Работает через API: OpenAI или любой совместимый сервис со своим ключом.")
+                .font(.system(size: 12.5)).foregroundColor(Theme.dim)
+            NavigationLink(destination: AIConfigView()) {
+                Text("Адрес, ключ и модель").font(.system(size: 15, weight: .semibold))
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .card(pad: 18)
@@ -190,7 +222,11 @@ struct SourcesSetupView: View {
                     Text("Если ты уже вёл дневник вручную, выбери «Локально» или «Оба», тогда загрузка из школы ничего не затрёт. Передумать можно в настройках.")
                         .font(.system(size: 14)).foregroundColor(Theme.dim)
                     SourcesCard(compact: true)
-                    PrimaryButton(title: "Готово") { model.finishSourcesSetup() }
+                    SchoolQuickSetup()
+                    PrimaryButton(title: "Готово") {
+                        UserDefaults.standard.set(true, forKey: "yearSet")
+                        model.finishSourcesSetup()
+                    }
                 }
                 .padding(20)
             }

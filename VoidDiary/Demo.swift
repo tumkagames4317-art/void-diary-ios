@@ -11,6 +11,13 @@ enum Demo {
         return 0
     }
 
+    /// -screen ai / school — сразу открыть экран для скриншота.
+    static var screen: String {
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: "-screen"), i + 1 < a.count { return a[i + 1] }
+        return ""
+    }
+
     @MainActor static func fill(_ m: AppModel) {
         guard on, m.homework.isEmpty else { return }
         m.enterLocalOnly()

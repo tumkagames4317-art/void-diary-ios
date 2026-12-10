@@ -108,7 +108,7 @@ struct WelcomeView: View {
                     sourceCard("Сетевой город", "Образование: свой регион и вход на настоящем сайте") { sheet = .netRegion }
                 }
                 if !error.isEmpty {
-                    Text(error).font(.system(size: 13)).foregroundColor(Theme.markColor(2))
+                    Text(error).font(.system(size: 13)).foregroundColor(Theme.bad)
                 }
                 Button("Без входа, только локально") { model.enterLocalOnly() }
                     .font(.system(size: 14))

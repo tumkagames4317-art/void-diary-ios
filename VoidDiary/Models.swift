@@ -66,16 +66,12 @@ struct Mark: Codable, Identifiable, Hashable, Syncable {
 
     /// «3/2» — две оценки за один урок: считаем обе.
     var numbers: [Double] {
-        value.split(whereSeparator: { $0 == "/" || $0 == "\\" }).compactMap { part in
-            guard let c = part.trimmingCharacters(in: .whitespaces).first, let n = Int(String(c)), n >= 1, n <= 5 else { return nil }
-            return Double(n)
-        }
+        let s = GradeScale.current
+        return value.split(whereSeparator: { $0 == "/" || $0 == "\\" }).compactMap { s.value(String($0)) }
     }
 
     var number: Double? {
-        let digits = value.filter { $0.isNumber }
-        guard let first = digits.first, let n = Int(String(first)), n >= 1, n <= 5 else { return nil }
-        return Double(n)
+        numbers.first
     }
 }
 
@@ -196,8 +192,7 @@ func weightedAverage(_ marks: [Mark]) -> Double? {
 }
 
 func fmtAvg(_ v: Double?) -> String {
-    guard let v = v else { return "—" }
-    return String(format: "%.2f", v).replacingOccurrences(of: ".", with: ",")
+    GradeScale.current.fmt(v)
 }
 
 /// Расписание звонков: до 12 уроков, по умолчанию 8. Хранится на телефоне.

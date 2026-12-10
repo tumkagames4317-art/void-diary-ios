@@ -96,8 +96,14 @@ jobs:
             for T in 0 1 2 3; do
               xcrun simctl terminate "$U" "$BID" 2>/dev/null || true
               xcrun simctl launch "$U" "$BID" -demoShots -tab $T
-              sleep 9
+              sleep 12
               xcrun simctl io "$U" screenshot "shots/${NAME// /_}-tab$T.png"
+            done
+            for S in school ai; do
+              xcrun simctl terminate "$U" "$BID" 2>/dev/null || true
+              xcrun simctl launch "$U" "$BID" -demoShots -tab 0 -screen $S
+              sleep 12
+              xcrun simctl io "$U" screenshot "shots/${NAME// /_}-$S.png"
             done
             xcrun simctl shutdown "$U"
           done < sims.txt

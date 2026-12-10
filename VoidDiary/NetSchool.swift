@@ -285,7 +285,7 @@ struct NetRegionView: View {
                         if detectedOnce && !detecting {
                             if found.isEmpty {
                                 Text("Ни один известный адрес не отозвался — выбери регион вручную или впиши адрес.")
-                                    .font(.system(size: 13)).foregroundColor(Theme.markColor(2))
+                                    .font(.system(size: 13)).foregroundColor(Theme.bad)
                             } else {
                                 SectionLabel("Откликнулись")
                                 ForEach(found, id: \.self) { u in row(NetSchool.name(for: u), u, "") }

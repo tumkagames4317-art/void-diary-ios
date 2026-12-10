@@ -38,12 +38,18 @@ enum Theme {
         accents[max(0, min(i, accents.count - 1))].color
     }
 
+    static var bad: Color { dyn(0xD6362B, 0xFF6B6B) }
+
+    /// Цвет оценки или среднего в текущей системе оценок.
     static func markColor(_ v: Double?) -> Color {
         guard let v = v else { return dim }
-        if v >= 4.5 { return dyn(0x0E9F6E, 0x6EE7B7) }
-        if v >= 3.5 { return dyn(0x7DA300, 0xC6F135) }
-        if v >= 2.5 { return dyn(0xD98200, 0xFFB454) }
-        return dyn(0xD6362B, 0xFF6B6B)
+        let s = GradeScale.current
+        // средний балл: уровень по ближайшей «журнальной» границе
+        let t = s.tier(v)
+        if t >= 5 { return dyn(0x0E9F6E, 0x6EE7B7) }
+        if t == 4 { return dyn(0x7DA300, 0xC6F135) }
+        if t == 3 { return dyn(0xD98200, 0xFFB454) }
+        return bad
     }
 }
 
@@ -116,8 +122,7 @@ struct MarkChip: View {
     let value: String
     var weight: Int = 1
     var body: some View {
-        let n = Double(value.filter { $0.isNumber }.first.flatMap { Int(String($0)) } ?? 0)
-        let c = Theme.markColor(n == 0 ? nil : n)
+        let c = Theme.markColor(GradeScale.current.value(value.split(separator: "/").first.map(String.init) ?? value))
         HStack(spacing: 1) {
             Text(value)
                 .font(.system(size: 15, weight: .bold, design: .rounded))

@@ -9,11 +9,32 @@ struct SubjectSummary: Identifiable {
 
 struct GradesView: View {
     @EnvironmentObject var model: AppModel
+    @AppStorage("gradeScale") private var scaleRaw = 0
+    @AppStorage("yearSystem") private var systemRaw = 0
     @State private var adding = false
+    /// -1 — текущий период, 0 — весь год, 1… — период по порядку
+    @State private var period = -1
+
+    private var periods: [Period] { SchoolYear.periods(SchoolYear.schoolYear()) }
+
+    private var selected: Int {
+        if period >= 0 { return min(period, periods.count) }
+        let t = D.str(Date())
+        if let i = periods.firstIndex(where: { $0.from <= t && t <= $0.to }) { return i + 1 }
+        return 0
+    }
+
+    private var shown: [Mark] {
+        let i = selected
+        guard i > 0, i <= periods.count else { return model.marks }
+        let p = periods[i - 1]
+        let to = i == periods.count ? D.str(SchoolYear.day(SchoolYear.schoolYear() + 1, 8, 31)) : p.to
+        return model.marks.filter { $0.date >= p.from && $0.date <= to }
+    }
 
     private var summaries: [SubjectSummary] {
         var map: [String: [Mark]] = [:]
-        for m in model.marks { map[m.subject, default: []].append(m) }
+        for m in shown { map[m.subject, default: []].append(m) }
         return map.keys.sorted().map { k in
             SubjectSummary(name: k, marks: (map[k] ?? []).sorted { $0.date < $1.date })
         }
@@ -25,6 +46,7 @@ struct GradesView: View {
                 VoidBackground()
                 ScreenScroll {
                     LazyVStack(spacing: 14) {
+                        periodChips
                         overall
                         if model.marks.isEmpty {
                             Text("Оценок пока нет. Потяни вниз, чтобы обновить, или добавь свою кнопкой «+».")
@@ -51,20 +73,55 @@ struct GradesView: View {
                 }
             }
             .sheet(isPresented: $adding) {
-                MarkEditor(mark: Mark(id: "C|" + UUID().uuidString, subject: "", value: "5", weight: 1,
+                MarkEditor(mark: Mark(id: "C|" + UUID().uuidString, subject: "", value: GradeScale.current.quick[0], weight: 1,
                                       date: D.str(Date()), note: "", custom: true, edited: false))
             }
         }
     }
 
+    var periodChips: some View {
+        let names = ["Весь год"] + periods.map { $0.name }
+        let sel = selected
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(names.indices, id: \.self) { i in
+                    Button { period = i } label: {
+                        Text(names[i])
+                            .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                            .padding(.horizontal, 12).padding(.vertical, 8)
+                            .background(Capsule().fill(sel == i ? Color.accentColor : Color.clear))
+                            .overlay(Capsule().stroke(sel == i ? Color.clear : Theme.line, lineWidth: 1))
+                            .foregroundColor(sel == i ? Theme.bg : Theme.text)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .id("\(scaleRaw)-\(systemRaw)")
+    }
+
     var overall: some View {
-        let avg = weightedAverage(model.marks)
+        let avg = weightedAverage(shown)
+        let scale = GradeScale(rawValue: scaleRaw) ?? .five
         return VStack(alignment: .leading, spacing: 4) {
             SectionLabel("Средний балл")
-            Text(fmtAvg(avg))
-                .font(.system(size: 54, weight: .bold, design: .rounded))
-                .foregroundColor(Theme.markColor(avg))
-            Text("\(model.marks.count) оценок · \(summaries.count) предметов")
+            HStack(alignment: .center) {
+                Text(fmtAvg(avg))
+                    .font(.system(size: 54, weight: .bold, design: .rounded))
+                    .foregroundColor(Theme.markColor(avg))
+                Spacer()
+                if let a = avg {
+                    VStack(spacing: 2) {
+                        Text(scale.label(scale.forecast(a)))
+                            .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .foregroundColor(Theme.bg)
+                            .frame(width: 54, height: 54)
+                            .background(Circle().fill(Theme.markColor(Double(scale.forecast(a)))))
+                        Text("итог").font(.system(size: 11, weight: .medium)).foregroundColor(Theme.dim)
+                    }
+                }
+            }
+            Text("\(shown.count) оценок · \(summaries.count) предметов · \(scale.name.lowercased())")
                 .font(.system(size: 13))
                 .foregroundColor(Theme.dim)
         }
@@ -82,6 +139,15 @@ struct GradesView: View {
                 Text(fmtAvg(s.average))
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundColor(Theme.markColor(s.average))
+                if let a = s.average {
+                    let f = GradeScale.current.forecast(a)
+                    Text(GradeScale.current.label(f))
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundColor(Theme.bg)
+                        .frame(minWidth: 30, minHeight: 30)
+                        .padding(.horizontal, f >= 100 ? 4 : 0)
+                        .background(Capsule().fill(Theme.markColor(Double(f))))
+                }
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -145,7 +211,7 @@ struct SubjectMarksView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
-                    editing = Mark(id: "C|" + UUID().uuidString, subject: subject, value: "5", weight: 1,
+                    editing = Mark(id: "C|" + UUID().uuidString, subject: subject, value: GradeScale.current.quick[0], weight: 1,
                                    date: D.str(Date()), note: "", custom: true, edited: false)
                 } label: { Image(systemName: "plus") }
             }
@@ -183,11 +249,14 @@ struct MarkEditor: View {
                     }
                 }
                 Section("Оценка") {
-                    HStack(spacing: 8) {
-                        ForEach(["5", "4", "3", "2"], id: \.self) { v in
+                    let quick = GradeScale.current.quick
+                    HStack(spacing: 6) {
+                        ForEach(quick, id: \.self) { v in
                             Button { mark.value = v } label: {
                                 Text(v)
-                                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                                    .font(.system(size: quick.count > 5 || v.count > 2 ? 15 : 20, weight: .bold, design: .rounded))
+                                    .minimumScaleFactor(0.6)
+                                    .lineLimit(1)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
                                     .background(RoundedRectangle(cornerRadius: 12).fill(mark.value == v ? Color.accentColor : Color.clear))

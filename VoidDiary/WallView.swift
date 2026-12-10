@@ -14,6 +14,11 @@ struct WallView: View {
 
     @State private var shown = false
     @State private var add: AddSheet?
+    @State private var showSchool = Demo.screen == "school"
+    @State private var showAI = Demo.screen == "ai"
+    @AppStorage("yearSet") private var yearSet = false
+    @AppStorage("gradeScale") private var scaleRaw = 0
+    @AppStorage("yearSystem") private var systemRaw = 0
 
     static let glyph: [[String]] = [
         ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
@@ -49,11 +54,12 @@ struct WallView: View {
                             }
                         }
                         .padding(.vertical, 6)
+                        holidayLine
                         appear(0) { drops }
                         appear(1) { tomorrow }
                         appear(2) { fresh }
                         if !model.status.isEmpty {
-                            Text(model.status).font(.system(size: 12.5)).foregroundColor(Theme.markColor(2))
+                            Text(model.status).font(.system(size: 12.5)).foregroundColor(Theme.bad)
                         }
                     }
                     .padding(.horizontal, 18)
@@ -102,6 +108,8 @@ struct WallView: View {
                     .foregroundColor(Theme.text)
             }
             Spacer()
+            Button { showAI = true } label: { roundIcon("sparkles") }
+                .buttonStyle(PressScale())
             Menu {
                 Button("Домашку") { add = .homework }
                 Button("Урок") { add = .lesson }
@@ -167,6 +175,40 @@ struct WallView: View {
             .font(.system(size: 14, weight: .medium, design: .rounded))
             .foregroundColor(Theme.dim)
             .lineLimit(1)
+    }
+
+    // MARK: каникулы — одной строкой, не на весь экран
+
+    @ViewBuilder
+    var holidayLine: some View {
+        let today = Date()
+        let t = D.str(today)
+        if !yearSet {
+            chip(icon: "calendar.badge.plus", text: "Каникулы и система оценок · указать", strong: true)
+        } else if let c = Holidays.current(today), c.kind != 0 || c.days > 1 {
+            chip(icon: "sun.max", text: "Сейчас \(c.name.lowercased()) · до \(D.pretty(c.to))", strong: false)
+        } else if let n = Holidays.next(today), let f = D.date(n.from), n.from > t {
+            let days = D.cal.dateComponents([.day], from: D.cal.startOfDay(for: today), to: f).day ?? 0
+            if days <= 45 {
+                chip(icon: "sun.max", text: "\(n.name) " + (days == 1 ? "завтра" : "через \(days) дн.") + " · \(n.range)", strong: false)
+            }
+        }
+    }
+
+    func chip(icon: String, text: String, strong: Bool) -> some View {
+        Button { showSchool = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: icon).font(.system(size: 12, weight: .semibold))
+                Text(text).font(.system(size: 12.5, weight: .semibold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundColor(strong ? Theme.text : Theme.dim)
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(Capsule().fill(strong ? Theme.card : Color.clear))
+            .overlay(Capsule().stroke(strong ? Theme.accent(accent).opacity(0.7) : Theme.line, lineWidth: 1))
+        }
+        .buttonStyle(PressScale())
+        .sheet(isPresented: $showSchool) { Nav { SchoolSettingsView() } }
+        .background(EmptyView().sheet(isPresented: $showAI) { AssistantView().environmentObject(model) })
     }
 
     // MARK: капли

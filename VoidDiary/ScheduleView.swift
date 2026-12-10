@@ -111,7 +111,7 @@ struct ScheduleView: View {
                 Text(l.end).font(.system(size: 12)).foregroundColor(Theme.dim)
             }
             .frame(width: 48, alignment: .leading)
-            Rectangle().fill(l.cancelled ? Theme.markColor(2) : Color.accentColor).frame(width: 2)
+            Rectangle().fill(l.cancelled ? Theme.bad : Color.accentColor).frame(width: 2)
             VStack(alignment: .leading, spacing: 4) {
                 Text(l.subject.isEmpty ? "Без названия" : l.subject)
                     .font(.system(size: 17, weight: .semibold, design: .rounded))
