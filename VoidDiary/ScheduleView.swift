@@ -98,7 +98,7 @@ struct ScheduleView: View {
     func subtitle(_ l: Lesson) -> String {
         var sub: [String] = []
         if let n = l.num { sub.append("\(n) урок") }
-        if !l.room.isEmpty { sub.append("каб. " + l.room) }
+        if !l.room.isEmpty { sub.append(l.room.lowercased().hasPrefix("каб") ? l.room : "каб. " + l.room) }
         if !l.teacher.isEmpty { sub.append(l.teacher) }
         if l.cancelled { sub.append("отменён") }
         return sub.joined(separator: " · ")
